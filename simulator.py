@@ -42,4 +42,3 @@ def simulate_day(solar, jobs, start_battery=10.0):
     return generator_hours, battery_kwh
 
 print(simulate_day(solar_kw, job_list))
-
