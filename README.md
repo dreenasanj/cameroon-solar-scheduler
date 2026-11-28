@@ -8,7 +8,7 @@ A Python simulation and workload-scheduling engine that shifts flexible computin
 ---
 
 ## Why I Built This (Context & Motivation)
-Communities in northern Cameroon face a sharp energy paradox: hydroelectric dams run low during the long dry season—causing frequent load shedding—while the region receives some of the highest solar irradiance in Central Africa. 
+Communities in northern Cameroon face a sharp energy paradox: hydroelectric dams run low during the long dry season, which causes frequent load shedding. This is all while the region receives some of the highest solar irradiance in Central Africa. 
 
 In rural towns, Multipurpose Community Telecentres (established by Cameroon's Ministry of Posts and Telecommunications) act as vital digital hubs where local clinics upload patient records, small businesses operate, and residents access e-government services. Because these facilities run on tight budgets with limited battery capacity, running heavy data backups or batch jobs at the wrong time forces reliance on expensive, polluting diesel backup generators.
 
