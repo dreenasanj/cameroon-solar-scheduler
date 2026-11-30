@@ -1,4 +1,5 @@
-# 1. Constants for the simulator
+#  Setting up the simulator
+#  1. Constants for the simulator
 
 BASE_LOAD_KW = 0.5  # Base load in kilowatts
 BATTERY_CAPACITY_KWH = 15.0  # Battery capacity in kilowatt-hours
@@ -41,4 +42,5 @@ def simulate_day(solar, jobs, start_battery=10.0):
 
     return generator_hours, battery_kwh
 
-print(simulate_day(solar_kw, job_list))
+if __name__ == "__main__":
+    print(simulate_day(solar_kw, job_list))
