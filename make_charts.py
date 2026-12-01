@@ -2,9 +2,10 @@ import os
 import matplotlib.pyplot as plt
 from simulator import job_list, simulate_day, MIN_BATTERY_LEVEL_KWH
 from schedulers import dumb_scheduler, smart_scheduler
-from main import load_solar_days, CSV_FILENAME, days
+from main import load_solar_days, run_simulation, CSV_FILENAME
 
 os.makedirs("results", exist_ok=True)
+days = load_solar_days(CSV_FILENAME)
 
 # --- Chart 1: 48-Hour Battery Trajectory (e.g., mid-year rainy season days 200 & 201) ---
 sample_days = days[200:202]
@@ -13,7 +14,7 @@ b_dumb, b_smart = 10.0, 10.0
 
 for day_solar in sample_days:
     _, b_dumb, hist_dumb = simulate_day(day_solar, dumb_scheduler(job_list), start_battery=b_dumb, return_history=True)
-    _, b_smart, hist_smart = simulate_day(day_solar, smart_scheduler(day_solar, job_list), start_battery=b_smart, return_history=True)
+    _, b_smart, hist_smart = simulate_day(day_solar, smart_scheduler(day_solar, job_list, start_battery=b_smart), start_battery=b_smart, return_history=True)
     dumb_trace.extend(hist_dumb)
     smart_trace.extend(hist_smart)
 
@@ -33,17 +34,18 @@ plt.close()
 
 # --- Chart 2: Annual Diesel Generator Runtime Comparison ---
 labels = ["Dumb Baseline\n(Run Immediately)", "Smart Scheduler\n(Yesterday's Forecast)", "Smart Scheduler\n(Perfect Foresight)"]
-values = [1043, 218, 196]
+dumb_total, smart_total, forecast_total = run_simulation(days)
+values = [dumb_total, forecast_total, smart_total]
 colors = ["#d9534f", "#f0ad4e", "#2ca02c"]
 
 plt.figure(figsize=(8, 4.8))
 bars = plt.bar(labels, values, color=colors, width=0.55)
 plt.title("Annual Diesel Generator Runtime (365 Days — Maroua, Cameroon)")
 plt.ylabel("Generator Runtime (Hours / Year)")
-plt.ylim(0, 1200)
+plt.ylim(0, max(values) * 1.15)
 
 for bar, val in zip(bars, values):
-    pct = "" if val == 1043 else f" (-{(1043 - val) / 1043 * 100:.1f}%)"
+    pct = "" if bar is bars[0] else f" (-{(dumb_total - val) / dumb_total * 100:.1f}%)"
     plt.text(bar.get_x() + bar.get_width() / 2, val + 25, f"{val} hrs{pct}", ha="center", fontweight="bold")
 
 plt.grid(axis="y", alpha=0.3)

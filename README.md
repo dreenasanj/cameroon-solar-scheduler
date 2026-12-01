@@ -3,15 +3,15 @@
 A Python simulation and workload-scheduling engine that shifts flexible computing jobs to peak solar hours, minimizing diesel generator runtime and battery depletion at a rural off-grid microgrid in Maroua, Cameroon.
 
 ## Key Results (365-Day Simulation)
-Evaluated across 8,760 hours of 2025 NASA POWER solar irradiance data for Maroua (`10.59° N, 14.32° E`), shifting deferrable workloads reduces diesel backup reliance by nearly four-fifths:
+Evaluated across 8,760 hours of 2025 NASA POWER solar irradiance data for Maroua (`10.59° N, 14.32° E`), shifting deferrable workloads cuts diesel generator runtime by 78–85%:
 
 | Scheduling Strategy | Annual Generator Runtime | Reduction vs. Baseline |
 | :--- | :--- | :--- |
 | **Dumb Baseline (`dumb_scheduler`)** | 1,043 hrs | — |
-| **Smart Scheduler: Yesterday's Forecast** | 218 hrs | **-79.1%** |
-| **Smart Scheduler: Perfect Foresight** | 196 hrs | **-81.2%** |
+| **Smart Scheduler: Yesterday's Forecast** | 232 hrs | **-77.8%** |
+| **Smart Scheduler: Perfect Foresight** | 154 hrs | **-85.2%** |
 
-* **High Forecast Resilience:** Planning blind using yesterday's solar curve retains almost the entire theoretical gain (79.1% vs. 81.2%), showing that simple persistence forecasting works well in high-irradiance Sahelian climates without heavy weather models.
+* **Forecast Resilience:** Planning blind using yesterday's solar curve still cuts generator runtime by 77.8%, retaining most of the theoretical gain (vs. 85.2% with perfect foresight). Simple persistence forecasting goes a long way in high-irradiance Sahelian climates, though the 7.4-point gap shows better forecasts would still pay off.
 
 ![Annual Diesel Generator Runtime](results/annual_generator.png)
 

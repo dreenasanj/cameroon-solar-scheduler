@@ -10,7 +10,7 @@ def dumb_scheduler(jobs):
             job["start_hour"] = 0
     return jobs
 
-def smart_scheduler(solar, jobs):
+def smart_scheduler(solar, jobs, start_battery=10.0):
     jobs = copy.deepcopy(jobs)
 
     # sort jobs by deadline
@@ -29,7 +29,7 @@ def smart_scheduler(solar, jobs):
         for hour in range(job["deadline"] - job["duration"] + 1):
             job["start_hour"] = hour
 
-            generator_hours, battery_kwh = simulate_day(solar, jobs)
+            generator_hours, battery_kwh = simulate_day(solar, jobs, start_battery=start_battery)
             score = (generator_hours, -battery_kwh)
             if score < best_score:
                 best_score = score
