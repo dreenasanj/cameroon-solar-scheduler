@@ -22,8 +22,8 @@ for day_solar in sample_days:
     smart_trace.extend(hist_smart)
 
 plt.figure(figsize=(10, 4.5))
-plt.plot(range(48), dumb_trace, label="Dumb Scheduler", color="#d9534f", linewidth=2)
-plt.plot(range(48), smart_trace, label="Smart Scheduler", color="#2ca02c", linewidth=2)
+plt.plot(range(48), dumb_trace, label="Baseline Scheduler", color="#d9534f", linewidth=2)
+plt.plot(range(48), smart_trace, label="Solar-Aware Scheduler", color="#2ca02c", linewidth=2)
 plt.axhline(MIN_BATTERY_LEVEL_KWH, color="black", linestyle="--", linewidth=1, label="Minimum Battery Level")
 plt.title("Battery Energy Level Over 48 Hours in Simulated Maroua Microgrid")
 plt.xlabel("Hour (0 - 47)")
@@ -36,7 +36,7 @@ plt.savefig("results/battery_48h.png", dpi=200)
 plt.close()
 
 # Chart 2: Annual Diesel Generator Runtime Comparison
-labels = ["Dumb Scheduler\n(Run Immediately)", "Smart Scheduler\n(Yesterday's Forecast)", "Smart Scheduler\n(Perfect Foresight)"]
+labels = ["Baseline Scheduler\n(Run Immediately)", "Solar-Aware Scheduler\n(Yesterday's Forecast)", "Solar-Aware Scheduler\n(Perfect Foresight)"]
 dumb_total, smart_total, forecast_total = run_simulation(days)      
 values = [dumb_total, forecast_total, smart_total]  #different order to the run_simulation return to match the labels and colours
 colors = ["#d9534f", "#f0ad4e", "#2ca02c"]
