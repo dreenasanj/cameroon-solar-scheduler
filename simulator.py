@@ -2,7 +2,7 @@
 
 BASE_LOAD_KW = 0.5  
 BATTERY_CAPACITY_KWH = 15.0  
-MIN_BATTERY_LEVEL_KWH = 3.0  # Minimum battery level; below this, diesel generator kicks in
+MIN_BATTERY_LEVEL_KWH = 3.0  # below the minimum battery level, the diesel generator kicks in
 
 # fake 24-hour solar generation
 solar_kw = [
