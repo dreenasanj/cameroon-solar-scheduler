@@ -30,8 +30,8 @@ Inspired by hyperscale carbon-aware computing (such as Google and Microsoft shif
 
 ## How It Works
 * **Environment Model (`simulate_day`):** Models hourly solar generation (using NASA POWER irradiance data for Maroua: `10.59° N, 14.32° E`), battery state-of-charge limits, critical baseline loads, and diesel generator fallback.
-* **Baseline Scheduler (`run_immediately`):** Executes all flexible tasks as soon as they arrive (midnight), draining the battery overnight and triggering generator usage.
-* **Solar-Aware Scheduler (`smart_schedule`):** Evaluates candidate start hours across a 24-hour window to align deferrable tasks (e.g., server backups, record syncing) with peak solar generation.
+* **Baseline Scheduler (`dumb_scheduler`):** Executes all flexible tasks as soon as they arrive (midnight), draining the battery overnight and triggering generator usage.
+* **Solar-Aware Scheduler (`smart_scheduler`):** Evaluates candidate start hours across a 24-hour window, starting from the battery's actual state of charge, to align deferrable tasks (e.g., server backups, record syncing) with peak solar generation.
 * **Real-World Uncertainty:** Tests schedule robustness by planning against yesterday's solar curve and evaluating performance against today's actual weather.
 
 ---
@@ -39,22 +39,26 @@ Inspired by hyperscale carbon-aware computing (such as Google and Microsoft shif
 ## How to Run
 1. **Clone the repository**
    ```bash
-   git clone [https://github.com/dreena-sanjon-kema/cameroon-solar-scheduler.git](https://github.com/dreena-sanjon-kema/cameroon-solar-scheduler.git)
+   git clone https://github.com/dreenasanj/cameroon-solar-scheduler.git
    cd cameroon-solar-scheduler
+   ```
+
 2. **Install dependencies**
    ```bash
    pip3 install matplotlib
+   ```
 
 3. **Run the 365-day simulation**
    ```bash
    python3 main.py
+   ```
 
-4. **Generate the reults charts**
+4. **Generate the results charts**
    ```bash
    python3 make_charts.py
    ```
 
-   Charts are saved automatically to results/annual_generator.png and results/battery_48h.png
+   Charts are saved automatically to `results/annual_generator.png` and `results/battery_48h.png`.
 
 ---
 
