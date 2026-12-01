@@ -3,7 +3,19 @@
 A Python simulation and workload-scheduling engine that shifts flexible computing jobs to peak solar hours, minimizing diesel generator runtime and battery depletion at a rural off-grid microgrid in Maroua, Cameroon.
 
 ## Key Results (365-Day Simulation)
-(to be continued...)
+Evaluated across 8,760 hours of 2025 NASA POWER solar irradiance data for Maroua (`10.59° N, 14.32° E`), shifting deferrable workloads reduces diesel backup reliance by nearly four-fifths:
+
+| Scheduling Strategy | Annual Generator Runtime | Reduction vs. Baseline |
+| :--- | :--- | :--- |
+| **Dumb Baseline (`dumb_scheduler`)** | 1,043 hrs | — |
+| **Smart Scheduler: Yesterday's Forecast** | 218 hrs | **-79.1%** |
+| **Smart Scheduler: Perfect Foresight** | 196 hrs | **-81.2%** |
+
+* **High Forecast Resilience:** Planning blind using yesterday's solar curve retains almost the entire theoretical gain (79.1% vs. 81.2%), showing that simple persistence forecasting works well in high-irradiance Sahelian climates without heavy weather models.
+
+![Annual Diesel Generator Runtime](results/annual_generator.png)
+
+![Battery State of Charge Over 48 Hours](results/battery_48h.png)
 
 ---
 
@@ -25,4 +37,30 @@ Inspired by hyperscale carbon-aware computing (such as Google and Microsoft shif
 ---
 
 ## How to Run
-(to be continued...)
+1. **Clone the repository**
+   ```bash
+   git clone [https://github.com/dreena-sanjon-kema/cameroon-solar-scheduler.git](https://github.com/dreena-sanjon-kema/cameroon-solar-scheduler.git)
+   cd cameroon-solar-scheduler
+2. **Install dependencies**
+   ```bash
+   pip3 install matplotlib
+
+3. **Run the 365-day simulation**
+   ```bash
+   python3 main.py
+
+4. **Generate the reults charts**
+   ```bash
+   python3 make_charts.py
+
+   Charts are saved automatically to results/annual_generator.png and results/battery_48h.png
+
+---
+
+## Moving Forward
+This v1 prototype establishes the core energy simulation and greedy deadline-aware scheduler. As I continue expanding the project, planned additions include:
+
+- **Global Optimization:** Replacing the greedy deadline-sorted search with a mixed-integer linear programming (MILP) solver (using `PuLP` or `OR-Tools`) to compare global optimality against fast heuristic scheduling.
+- **Grid-Tied Load-Shedding Mode:** Incorporating published northern Cameroon utility rationing timetables alongside solar irradiance so the scheduler optimizes around both solar peaks and scheduled grid blackouts.
+- **Dynamic Job Arrivals & Rolling Horizon:** Introducing stochastic daytime job arrivals and hourly replanning (model predictive control) rather than static 24-hour batch schedules.
+- **Sensitivity & Component Modelling:** Integrating `pvlib` panel/inverter temperature derating and running sensitivity sweeps across battery sizes and seasonal dry vs. rainy workloads.
