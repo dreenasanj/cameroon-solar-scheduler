@@ -52,6 +52,7 @@ Inspired by hyperscale carbon-aware computing (such as Google and Microsoft shif
 4. **Generate the reults charts**
    ```bash
    python3 make_charts.py
+   ```
 
    Charts are saved automatically to results/annual_generator.png and results/battery_48h.png
 
