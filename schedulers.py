@@ -4,10 +4,10 @@ from simulator import simulate_day
 def dumb_scheduler(jobs):
     jobs = copy.deepcopy(jobs)
 
+    # loop through jobs and set all jobs that can wait to start at hour 0
     for job in jobs:
         if job["can_wait"] == True:
             job["start_hour"] = 0
-
     return jobs
 
 def smart_scheduler(solar, jobs):
