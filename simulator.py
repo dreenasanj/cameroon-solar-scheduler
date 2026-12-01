@@ -22,9 +22,10 @@ job_list = [
 ]
 
 # 4. Simulate day function
-def simulate_day(solar, jobs, start_battery=10.0):
+def simulate_day(solar, jobs, start_battery=10.0, return_history=False):
     battery_kwh = start_battery
     generator_hours = 0
+    battery_history = []
 
     for hour in range(24):
         total_load_kw = BASE_LOAD_KW 
@@ -40,6 +41,10 @@ def simulate_day(solar, jobs, start_battery=10.0):
             generator_hours = generator_hours + 1
             battery_kwh = MIN_BATTERY_LEVEL_KWH
 
+        battery_history.append(battery_kwh)
+
+    if return_history:
+        return generator_hours, battery_kwh, battery_history
     return generator_hours, battery_kwh
 
 if __name__ == "__main__":
