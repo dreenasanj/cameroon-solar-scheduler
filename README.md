@@ -1,40 +1,83 @@
 # Cameroon Solar Scheduler
 
-A Python simulation and workload-scheduling engine that shifts flexible computing jobs to peak solar hours, minimizing diesel generator runtime and battery depletion at a rural off-grid microgrid in Maroua, Cameroon.
+Cameroon Solar Scheduler is a Python simulation of a small solar-powered telecentre in Maroua, Cameroon's Far North. In this telecentre, the sun powers the jobs that need to take place. Spare solar energy charges the battery, which is used when jobs need to take place at night or in the early morning, when there is no solar power. When there's no sun and the battery is at its minimum, the only way the telecentre can keep jobs running is a diesel generator. Generators burn expensive fuel, and burning fossil fuels pollutes the air and harms people's health. Cameroon Solar Scheduler cuts down on this by moving flexible jobs to sunny hours, so they run on solar power and the battery is saved for the night.
 
-## Key Results (365-Day Simulation)
-Evaluated across 8,760 hours of 2025 NASA POWER solar irradiance data for Maroua (`10.59° N, 14.32° E`), shifting deferrable workloads cuts diesel generator runtime by 78–85%:
+## Results across a 365-day simulation
+I ran the simulation on every hour of 2025, using  the NASA POWER solar irradiance data for Maroua (`10.59° N, 14.32° E`). Smartly arranging flexible jobs cuts diesel generator runtime by 78–85%:
 
 | Scheduling Strategy | Annual Generator Runtime | Reduction vs. Baseline |
 | :--- | :--- | :--- |
-| **Dumb Baseline (`dumb_scheduler`)** | 1,043 hrs | — |
+| **Baseline Scheduler (`dumb_scheduler`)** | 1,043 hrs | — |
 | **Smart Scheduler: Yesterday's Forecast** | 232 hrs | **-77.8%** |
 | **Smart Scheduler: Perfect Foresight** | 154 hrs | **-85.2%** |
 
-* **Forecast Resilience:** Planning blind using yesterday's solar curve still cuts generator runtime by 77.8%, retaining most of the theoretical gain (vs. 85.2% with perfect foresight). Simple persistence forecasting goes a long way in high-irradiance Sahelian climates, though the 7.4-point gap shows better forecasts would still pay off.
+**But what if we don't know tomorrow's weather?** Using yesterday's solar curve still cuts generator runtime by 77.8%, which is not far off the 85.2% it gets with perfect foresight. Using yesterday's weather as the forecast is called persistence forecasting, which is useful in sunny climates like Maroua, as most days look like the day before.
 
 ![Annual Diesel Generator Runtime](results/annual_generator.png)
 
+This shows the full annual cost, not a hand-picked period.
+
 ![Battery State of Charge Over 48 Hours](results/battery_48h.png)
 
----
+#### Why a 48-hour graph?
+This graph shows how the baseline scheduler drains the battery overnight and hits the generator floor, while the solar-aware scheduler waits for the sun. It also shows the model carrying the battery over from one day to the next.
 
-## Why I Built This (Context & Motivation)
-Communities in northern Cameroon face a sharp energy paradox: hydroelectric dams run low during the long dry season, which causes frequent load shedding. This is all while the region receives some of the highest solar irradiance in Central Africa. 
-
-In rural towns, Multipurpose Community Telecentres (established by Cameroon's Ministry of Posts and Telecommunications) act as vital digital hubs where local clinics upload patient records, small businesses operate, and residents access e-government services. Because these facilities run on tight budgets with limited battery capacity, running heavy data backups or batch jobs at the wrong time forces reliance on expensive, polluting diesel backup generators.
-
-Inspired by hyperscale carbon-aware computing (such as Google and Microsoft shifting flexible data center workloads to match grid renewable peaks), this project brings workload-shifting algorithms down to the microgrid edge.
+#### Why 1-2 Jan?
+These days are in the dry season, when Maroua gets almost no rain and the sun is reliable, so they show a typical day for most of the year. On cloudier rainy-season days, both schedulers can struggle, which is why the annual graph matters more.
 
 ---
 
-## How It Works
-* **Environment Model (`simulate_day`):** Models hourly solar generation (using NASA POWER irradiance data for Maroua: `10.59° N, 14.32° E`), battery state-of-charge limits, critical baseline loads, and diesel generator fallback.
-* **Baseline Scheduler (`dumb_scheduler`):** Executes all flexible tasks as soon as they arrive (midnight), draining the battery overnight and triggering generator usage.
-* **Solar-Aware Scheduler (`smart_scheduler`):** Evaluates candidate start hours across a 24-hour window, starting from the battery's actual state of charge, to align deferrable tasks (e.g., server backups, record syncing) with peak solar generation.
-* **Real-World Uncertainty:** Tests schedule robustness by planning against yesterday's solar curve and evaluating performance against today's actual weather.
+## How does it work?
+The simulation steps through a day one hour at a time. Each hour, the solar panels produce power based on real NASA sunlight data for Maroua, the telecentre's jobs use some of it, and anything left over charges the battery. If the battery drops to its 3 kWh minimum, the diesel generator turns on. This is simulate_day in simulator.py.
+
+#### The jobs
+The power and duration of each job are my own estimates, not measurements from a real telecentre.
+
+| Job | When | Why |
+| :--- | :--- | :--- |
+| Live portal | Fixed, 8am–5pm | The public internet service, so it has to run during opening hours |
+| Health data sync | Flexible, done by 6pm | A clinic uploading the day's patient records |
+| Cloud backup | Flexible, done by midnight | Backs up the centre's data |
+| OS updates | Flexible, done by midnight | Keeps the computers secure |
+
+I compared two ways of scheduling the jobs:
+
+* The dumb scheduler (`dumb_scheduler`) starts every flexible job at midnight, which is what happens if you just run things whenever they arrive. With no sun, they drain the battery overnight and the generator kicks in.
+* The smart scheduler (`smart_scheduler`) tries every possible start hour for each flexible job, simulates the whole day each time, and picks the hour that uses the generator least. It starts from the battery's real charge level, so it knows if the night is going to be tight.
 
 ---
+
+## Why did I build this?
+Cameroon's Far North gets some of the strongest sunshine in Central Africa, yet power cuts are common there, especially in the long dry season when the hydroelectric dams that supply the region run low.
+
+In rural towns, Multipurpose Community Telecentres, set up by Cameroon's Ministry of Posts and Telecommunications, are often where people get online. 
+
+Globally, around 655 million people still have no electricity at all, and 563 million of them live in sub-Saharan Africa ([IEA, 2026](https://www.iea.org/news/655-million-people-still-living-without-electricity-underscore-urgent-need-to-deliver-on-universal-energy-access-target)). And in rural Cameroon, which is abundant in renewable potential, close to a quarter have access to electricity ([World Bank, 2025](https://www.worldbank.org/en/news/feature/2025/01/16/cameroon-journey-toward-affordable-reliable-and-universal-electricity-access-for-all)). Growing up in the UK where electricty is an assumed part of everyday life, it is often understated how much comes with this power. 
+
+### What do people miss without reliable power?
+It isn't just about phones and social media.
+
+#### Health
+Close to a billion people are served by health facilities with no or unreliable electricity ([WHO, 2026](https://www.who.int/news-room/fact-sheets/detail/electricity-in-health-care-facilities)). This means no fridges for vaccines, no lights for night-time births and no way to back up patient records. 
+
+#### Education
+In 2022, less than a third of primary schools and half of secondary schools in sub-Saharan Africa had electricity ([UN SDG Report, 2024](https://unstats.un.org/sdgs/report/2024/goal-04/)). Students can't get online to research, take courses or apply for opportunities. But it goes beyond school. Without access to information, it's harder to check what you're told, understand your rights, or take part in decisions that affect your community. Education and information are how people hold power to account.
+
+#### Jobs and the economy
+Businesses in sub-Saharan Africa lose about 14 hours of power a month, and more than half rely on their own generators ([World Bank, 2025](https://documents1.worldbank.org/curated/en/099859206252515733/pdf/IDU-3c6e1629-8a38-4e33-8229-59a9ba43209b.pdf)). Unreliable power has been estimated to cost the region up to 2.1% of GDP ([Cole et al., 2018](https://pure-oai.bham.ac.uk/ws/portalfiles/portal/48973886/JDE_ACCEPTED_MS.pdf)). Fewer businesses can start, and the ones that do earn less.
+
+### Two problems, one answer
+
+We often treat energy access and clean energy as separate problems: first get people connected, then worry about the climate. For Cameroon's Far North, that order doesn't work, because climate change is already here.
+
+About two million people in Cameroon live in drought-affected areas, and in the Far North, droughts have pushed food insecurity to alarming levels and wiped out livelihoods ([World Bank, 2022](https://www.worldbank.org/en/news/feature/2022/11/04/towards-a-people-centered-green-and-resilient-cameroon)). Then, in 2024, the opposite happened: floods in the Far North affected around 450,000 people and damaged or destroyed tens of thousands of homes ([UNICEF, 2025](https://www.unicef.org/media/167366/file/Cameroon-Humanitarian-Flash-Update-No.7-(Floods-Far%20North)-31-January-2025.pdf.pdf)). Without action, the World Bank estimates climate change could cost Cameroon 4 to 10% of its GDP by 2050 ([World Bank, camerron Country Climate and Development Report, 2022](https://openknowledge.worldbank.org/server/api/core/bitstreams/9deeaf4b-a936-5e56-9397-21780f1d764d/content)).
+
+And this is a region that did almost nothing to cause it. All of Africa produces less than 10% of global emissions ([WMO, 2023](https://wmo.int/news/media-centre/africa-suffers-disproportionately-from-climate-change)). Powering it with diesel would mean the communities hit hardest by climate change paying, every day, for fuel that makes it worse. In sub-Saharan Africa, backup generators already emit CO₂ equal to nearly 20% of the region's vehicle emissions ([IFC, 2020](https://www.ifc.org/en/pressroom/2019/new-ifc-study-details-environmental-economic-health-costs-of-fossil-fuel-generators)).
+
+That's why I love this idea. The same sunshine that makes the Far North so hot is the answer. Every job moved to a sunny hour is fuel that isn't bought, smoke that isn't breathed, and carbon that isn't added to a climate already hurting Maroua. Cheaper and cleaner at the same time, just by changing when things run. Getting people connected and protecting the planet aren't two separate goals. Here, they're the same one.
+### 
+
+The idea came from big tech. Google shifts flexible work in its data centres, like processing videos, to times of day when more of the electricity on the grid comes from renewables. I wanted to see if that same trick could work somewhere much smaller: one solar-powered telecentre in Maroua.
 
 ## How to Run
 1. **Clone the repository**
@@ -63,9 +106,9 @@ Inspired by hyperscale carbon-aware computing (such as Google and Microsoft shif
 ---
 
 ## Moving Forward
-This v1 prototype establishes the core energy simulation and greedy deadline-aware scheduler. As I continue expanding the project, planned additions include:
+I hope to keep expanding this project. These are some things I would like to add to make my model more relaistic:
 
-- **Global Optimization:** Replacing the greedy deadline-sorted search with a mixed-integer linear programming (MILP) solver (using `PuLP` or `OR-Tools`) to compare global optimality against fast heuristic scheduling.
-- **Grid-Tied Load-Shedding Mode:** Incorporating published northern Cameroon utility rationing timetables alongside solar irradiance so the scheduler optimizes around both solar peaks and scheduled grid blackouts.
-- **Dynamic Job Arrivals & Rolling Horizon:** Introducing stochastic daytime job arrivals and hourly replanning (model predictive control) rather than static 24-hour batch schedules.
-- **Sensitivity & Component Modelling:** Integrating `pvlib` panel/inverter temperature derating and running sensitivity sweeps across battery sizes and seasonal dry vs. rainy workloads.
+* A proper optimiser. My scheduler places jobs one at a time and never goes back, so it might miss a better combination. I'd like to compare it against a solver that finds the best possible schedule (using a library like PuLP).
+* Power cuts from the grid. The Far North has frequent power cuts for power rationing. I'd like to add real outage timetables, so the scheduler plans around both the sun and the cuts.
+* Jobs that arrive during the day. Right now every job is known at midnight. In reality, new jobs come in all day, so the scheduler should replan every hour.
+* More realistic panels. Solar panels lose efficiency when they get hot, and Maroua gets very hot. I'd like to model that (with pvlib) and test different battery sizes.
