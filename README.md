@@ -19,7 +19,6 @@ This shows the full annual cost, not a hand-picked period.
 
 ![Battery State of Charge Over 48 Hours](results/battery_48h.png)
 
-#### Why a 48-hour graph?
 This graph shows how the baseline scheduler drains the battery overnight and hits the generator floor, while the solar-aware scheduler waits for the sun. It also shows the model carrying the battery over from one day to the next.
 
 #### Why 1-2 Jan?
