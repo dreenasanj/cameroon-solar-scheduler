@@ -46,7 +46,6 @@ def simulate_day(solar, jobs, start_battery=10.0, return_history=False):
         # add the ending battery level every hour to the 24 hour batter history list
         battery_history.append(battery_kwh)
 
-    # 
     if return_history:
         return generator_hours, battery_kwh, battery_history
     return generator_hours, battery_kwh

@@ -11,7 +11,7 @@ def dumb_scheduler(jobs):
     return jobs
 
 def smart_scheduler(solar, jobs, start_battery=10.0):
-    """smart scheduler returns the list of jobs sorted by dealine at its chosen, optimal hour.
+    """smart scheduler returns the list of jobs sorted by dealine at its chosen hour.
     the hour is chosen by testing every flexible job at every vlaid start time, and finding a winner with the
     fewest generator hours. this is a greedy algorithm, as jobs arranged earlier don't know where later jobs 
     will end up, therefore not guaranteed best."""

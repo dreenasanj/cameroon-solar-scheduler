@@ -5,7 +5,7 @@ from schedulers import dumb_scheduler, smart_scheduler
 # constants for the model
 CSV_FILENAME = "POWER_Point_Hourly_20250101_20251231_010d59N_014d32E_LST.csv"  
 PANEL_AREA_M2 = 30.0 # assuming 30m² solar panels for a small telecentre
-SYSTEM_EFFICIENCY = 0.16  #20% panel efficiency (normal range for modern panels) * 0.80 inverter/wiring derate
+SYSTEM_EFFICIENCY = 0.16  # 20% panel efficiency (normal range for modern panels) * 0.80 inverter/wiring derate
 
 def load_solar_days(filename):
     hourly_kw = []

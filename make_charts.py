@@ -13,7 +13,7 @@ dumb_trace, smart_trace = [], []    # lists will collect the hourly values
 b_dumb, b_smart = 10.0, 10.0
 
 for day_solar in sample_days:
-    # simulate_day now returns the 3rd value of the hourly levels becuase return_history=True 
+    # simulate_day now also returns the list of hourly levels becuase return_history=True 
     _, b_dumb, hist_dumb = simulate_day(day_solar, dumb_scheduler(job_list), start_battery=b_dumb, return_history=True)    # _ dismisses generator_hours as this chart only needs baterry levels
     _, b_smart, hist_smart = simulate_day(day_solar, smart_scheduler(day_solar, job_list, start_battery=b_smart), start_battery=b_smart, return_history=True)
     
